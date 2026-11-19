@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USLegalQA · Every Answer Backed by the Opinion</title>
+<meta name="description" content="15,001 questions on 1,075 US Supreme Court opinions. Every answer is pinned to the exact passage of the Court's opinion that supports it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500&family=Instrument+Serif:ital@0;1&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --slate:#2b3133; --slate-2:#353c3f; --slate-3:#41494c; --paper:#fafafa; --paper-2:#f0f0ee; --ink:#2b3133; --ink-2:#5b6366; --mute:#8b9396;
+  --line:rgba(43,49,51,.14); --line-d:rgba(250,250,250,.14);
+  --hl:#f3dc8a; --hl-d:#e8c45a; --red:#b3261e; --blue:#1f5fbf; --ok:#2b3133;
+  --sans:"Be Vietnam Pro",system-ui,sans-serif; --serif:"Instrument Serif",Georgia,serif; --book:"EB Garamond",Georgia,serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.6 var(--sans);letter-spacing:-.01em;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-weight:400;letter-spacing:-.02em;margin:0;line-height:1.12}
+em.s,.s{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
+.cta{display:inline-flex;align-items:center;gap:4px;text-decoration:none;cursor:pointer;border:0;background:none;padding:0;font:inherit;color:inherit}
+.cta span{display:inline-flex;align-items:center;white-space:nowrap;height:44px;padding:0 20px;border-radius:99px;background:var(--paper);color:var(--ink);font-size:14px;text-transform:uppercase;letter-spacing:.02em}
+.cta i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--paper);color:var(--ink);font-style:normal;transition:transform .25s}
+.cta:hover i{transform:rotate(45deg)}
+.cta.dark span,.cta.dark i{background:var(--slate);color:var(--paper)}
+/* nav */
+nav.top{position:fixed;inset:0 0 auto;z-index:30;transition:background .3s}
+nav.top.solid{background:rgba(43,49,51,.92);backdrop-filter:blur(10px)}
+nav.top .wrap{display:flex;align-items:center;height:76px;gap:20px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-size:17px;color:var(--paper)}
+.logo b{width:34px;height:34px;border-radius:9px;background:var(--slate);display:grid;place-items:center;border:1px solid var(--line-d)}
+nav.top .links{margin:0 auto;display:flex;gap:30px;font-size:14px}
+nav.top .links a{color:rgba(250,250,250,.82);text-decoration:none}
+nav.top .links a:hover{color:#fff}
+/* hero */
+.hero{min-height:100vh;display:grid;place-items:center;text-align:center;color:var(--paper);padding:120px 24px 80px;
+  background:linear-gradient(180deg,#d9dcdd 0%,#8d9497 18%,#454d50 42%,var(--slate) 66%)}
+.badge{display:inline-block;font-size:12px;padding:5px 12px;border-radius:99px;background:rgba(250,250,250,.18);margin-bottom:22px}
+.hero h1{font-size:clamp(42px,6.6vw,76px)}
+.hero h1 .s{display:block;font-size:1.06em}
+.hero p{max-width:600px;margin:22px auto 30px;font-size:18px;color:rgba(250,250,250,.85)}
+/* dark statement */
+.dark{background:var(--slate);color:var(--paper)}
+.statement{padding:90px 0 110px}
+.statement p{font-size:clamp(24px,3.1vw,36px);line-height:1.3;max-width:760px;margin:0 0 34px}
+.statement p .dim{color:rgba(250,250,250,.38)}
+/* ring */
+.ringsec{padding:40px 0 120px;overflow:hidden}
+.ringsec h2{font-size:clamp(36px,5vw,52px);max-width:560px}
+.ringsec .sub{color:rgba(250,250,250,.6);max-width:520px;margin:14px 0 0}
+.stage3d{height:520px;perspective:1400px;margin-top:10px;cursor:grab;touch-action:pan-y;user-select:none}
+.ring{position:relative;width:250px;height:330px;margin:90px auto 0;transform-style:preserve-3d}
+.qcard{position:absolute;inset:0;border-radius:12px;padding:20px 20px 18px;background:linear-gradient(160deg,#4a5357,#262b2d);border:1px solid var(--line-d);
+  display:flex;flex-direction:column;backface-visibility:hidden;box-shadow:0 20px 50px rgba(0,0,0,.35);cursor:pointer;color:var(--paper);text-align:left;font:inherit}
+.qcard .meta{font-size:11px;color:rgba(250,250,250,.55);text-transform:uppercase;letter-spacing:.06em}
+.qcard blockquote{margin:14px 0 auto;font:400 18px/1.42 var(--book)}
+.qcard blockquote mark{background:linear-gradient(transparent 55%,rgba(232,196,90,.45) 55%);color:inherit}
+.qcard .case{font-size:14px;margin-top:14px;font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.15}
+/* lists */
+.qs{padding:20px 0 120px}
+.qs h2{font-size:clamp(36px,5vw,52px);margin-bottom:34px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:20px 0;border-top:1px solid var(--line-d);font-size:clamp(20px,2.4vw,28px);text-decoration:none}
+.row:last-child{border-bottom:1px solid var(--line-d)}
+.row small{font-size:15px;color:rgba(250,250,250,.55);margin-left:auto;max-width:380px;text-align:right}
+.row i{font-style:normal;transition:transform .25s}
+.row:hover i{transform:rotate(45deg)}
+/* stats */
+.stats{padding:120px 0 60px}
+.stats h2{font-size:clamp(36px,5vw,54px);max-width:640px}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:60px}
+.sgrid b{display:block;font:400 clamp(50px,6vw,68px)/1 var(--serif);font-style:italic}
+.sgrid .lbl{font-size:14px;margin:6px 0 18px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.sgrid p{margin:0;font-size:14px;color:var(--ink-2)}
+/* findings */
+.finding{padding:90px 0;border-top:1px solid var(--line)}
+.finding .kicker{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.finding h2{font-size:clamp(32px,4.4vw,48px);margin:10px 0 14px;max-width:760px}
+.finding .lede{max-width:700px;color:var(--ink-2);font-size:17px;margin:0 0 34px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:28px}
+.toggle{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.toggle button{font:inherit;font-size:14px;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.toggle button[aria-pressed="true"]{background:var(--slate);border-color:var(--slate);color:var(--paper)}
+.units{display:grid;grid-template-columns:repeat(60,1fr);gap:3px}
+.units i{aspect-ratio:1;border-radius:2px;background:#d6dadb;transition:background .35s}
+.units i.flag{background:var(--red)}
+.units i.real{background:var(--red);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--red)}
+.readout{display:flex;gap:30px;flex-wrap:wrap;align-items:baseline;margin:22px 0 0}
+.readout b{font:400 54px/1 var(--serif);font-style:italic}
+.readout span{color:var(--ink-2);max-width:520px}
+.leg{display:flex;gap:18px;font-size:13px;color:var(--ink-2);margin-top:14px;flex-wrap:wrap}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+/* redline */
+.cases{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:22px}
+.rl{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px}
+.rl h4{margin:0;font-weight:500;font-size:15px;display:flex;justify-content:space-between;gap:10px}
+.rl h4 em{font-weight:400;color:var(--mute);font-style:normal;font-size:13px;white-space:nowrap}
+.rl .why{font-size:14px;color:var(--ink-2);margin:6px 0 12px}
+.rl .text{font:400 17px/1.55 var(--book);color:var(--ink)}
+.rl del{color:var(--red);text-decoration-thickness:1.5px}
+.rl ins{color:var(--blue);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.rl .case{font:italic 400 16px var(--serif);color:var(--ink-2);margin-top:12px}
+.rl.bad{border-color:rgba(179,38,30,.45);box-shadow:inset 4px 0 0 var(--red)}
+.redkey{font-size:14px;color:var(--ink-2);display:flex;gap:22px;flex-wrap:wrap}
+.redkey del{color:var(--red)}.redkey ins{color:var(--blue)}
+/* exam */
+.exam{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.exam .panel h3{font-size:22px;margin-bottom:6px}
+.exam .panel p{color:var(--ink-2);font-size:15px;margin:0 0 18px}
+.exam b.big{font:400 64px/1 var(--serif);font-style:italic;display:block;margin-bottom:14px}
+.dots{display:flex;flex-wrap:wrap;gap:5px}
+.dots i{width:16px;height:16px;border-radius:50%;background:#d6dadb}
+.dots i.seen{background:var(--red)}
+/* bars */
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar-row{display:grid;grid-template-columns:minmax(150px,34%) 1fr;gap:14px;align-items:center;font-size:14px}
+.bar-row .lab{color:var(--ink)}
+.bar-row .lab small{display:block;color:var(--mute);font-size:12px}
+.track{position:relative;height:28px}
+.bar{position:absolute;left:0;top:4px;height:20px;border-radius:0 4px 4px 0;background:var(--slate);min-width:2px}
+.val{position:absolute;top:4px;font-size:13px;padding-left:8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.floor{position:absolute;top:0;width:2px;height:28px;background:var(--hl-d);box-shadow:0 0 0 2px #fff}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+.cov{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+/* explorer */
+.explore{padding:100px 0 110px}
+.explore h2{font-size:clamp(36px,5vw,52px)}
+.explore .lede{color:rgba(250,250,250,.65);max-width:640px;margin:12px 0 30px}
+.ex{display:grid;grid-template-columns:330px 1fr;gap:16px;height:min(84vh,860px)}
+.col{background:var(--slate-2);border:1px solid var(--line-d);border-radius:18px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.filters{padding:14px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--line-d)}
+.filters input,.filters select{font:inherit;font-size:14px;padding:10px 14px;border-radius:99px;border:1px solid var(--line-d);background:var(--slate);color:var(--paper);width:100%}
+.filters .r{display:flex;gap:8px}
+.count{font-size:12px;color:rgba(250,250,250,.5);padding-left:4px}
+#list{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+#list li{padding:12px 16px;border-bottom:1px solid var(--line-d);cursor:pointer;font-size:14px;line-height:1.45}
+#list li:hover{background:var(--slate-3)}
+#list li[aria-selected="true"]{background:var(--slate-3);box-shadow:inset 3px 0 0 var(--hl-d)}
+#list li .c{display:block;margin-top:3px;font:italic 15px var(--serif);color:rgba(250,250,250,.6)}
+.tag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:99px;border:1px solid var(--line-d);color:rgba(250,250,250,.75);margin:0 4px 4px 0;text-transform:capitalize}
+.doc{background:var(--paper);color:var(--ink);border-radius:18px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.qa{padding:20px 24px;border-bottom:1px solid var(--line);max-height:46%;overflow:auto}
+.qa .tag{border-color:var(--line);color:var(--ink-2)}
+.qa h3{font-size:20px;line-height:1.35;margin:8px 0 12px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs button{font:inherit;font-size:13px;padding:7px 13px;border-radius:99px;border:1px solid var(--line);background:#fff;color:var(--ink-2);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--slate);color:var(--paper);border-color:var(--slate)}
+.ans{font-size:15px;margin:0}
+.ans-note{font-size:12px;color:var(--mute);margin-top:6px}
+.opbar{display:flex;justify-content:space-between;gap:10px;padding:10px 24px;font-size:13px;color:var(--ink-2);border-bottom:1px solid var(--line);background:var(--paper-2)}
+.opbar button{font:inherit;font-size:13px;background:none;border:0;color:var(--blue);cursor:pointer;padding:0}
+#optext{flex:1;overflow:auto;padding:30px clamp(20px,5vw,64px);font:400 18px/1.75 var(--book);white-space:pre-wrap;color:#434a4d;background:#fffefb}
+#optext mark{background:var(--hl);color:var(--ink);box-shadow:0 0 0 3px var(--hl);border-radius:2px}
+.empty{padding:40px;color:var(--mute);text-align:center}
+/* quote + image */
+.qsec{display:grid;grid-template-columns:1fr 1fr;min-height:640px}
+.qsec .txt{padding:90px 48px 60px max(24px,calc((100vw - 1120px)/2 + 24px));display:flex;flex-direction:column}
+.qsec blockquote{margin:0;font-size:clamp(30px,3.6vw,46px);line-height:1.18}
+.qsec .by{display:flex;gap:60px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin-top:26px;color:rgba(250,250,250,.75)}
+.qsec .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:end;gap:20px;font-size:14px;color:rgba(250,250,250,.75)}
+.qsec .foot p{max-width:300px;margin:0}
+.qsec canvas{width:100%;height:100%;display:block}
+/* footer */
+footer{background:var(--paper)}
+.strip{display:flex;gap:0;overflow:hidden;height:150px}
+.strip div{flex:none;width:220px;padding:16px;background:linear-gradient(160deg,#4a5357,#262b2d);color:var(--paper);border-right:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;justify-content:space-between}
+.strip div span{font-size:11px;opacity:.6;text-transform:uppercase;letter-spacing:.06em}
+.strip div b{font:italic 400 18px/1.15 var(--serif)}
+.fcols{display:grid;grid-template-columns:repeat(3,1fr) 1.4fr;gap:30px;padding:40px 0 30px;border-top:1px solid var(--ink);margin-top:40px;font-size:14px}
+.fcols h5{margin:0 0 12px;font-weight:400;text-transform:uppercase;font-size:13px}
+.fcols a{display:block;text-decoration:none;color:var(--ink-2);margin-bottom:6px}
+.fcols p{margin:0;color:var(--ink-2)}
+.copy{padding:20px 0 40px;font-size:13px;color:var(--mute)}
+@media (max-width:900px){
+  nav.top .links{display:none}
+  .sgrid,.cases,.exam,.cov,.qsec{grid-template-columns:1fr}
+  .ex{grid-template-columns:1fr;height:auto}
+  #list{max-height:300px}
+  .doc{height:82vh}
+  .row small{display:none}
+  .qsec canvas{height:320px}
+  .qsec .txt{padding:70px 24px 50px}
+  .units{grid-template-columns:repeat(30,1fr)}
+  .fcols{grid-template-columns:1fr 1fr}
+  .stage3d{height:440px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="top" id="nav"><div class="wrap">
+  <a class="logo" href="#"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fafafa" stroke-width="1.5" stroke-linecap="round"><path d="M12 3v18M7 21h10M4 7h16M6 7l-3 7a3 3 0 006 0L6 7zm12 0l-3 7a3 3 0 006 0l-3-7z"/></svg></b>USLegalQA</a>
+  <div class="links"><a href="#trust">Findings</a><a href="#cases">Real examples</a><a href="#explore">Case reader</a><a href="https://github.com/Minhal-Zafar/USLegalQA">GitHub</a></div>
+  <a class="cta" href="#explore"><span>Open the cases</span><i>↗</i></a>
+</div></nav>
+
+<header class="hero">
+  <div>
+    <div class="badge">15,001 questions · 1,075 Supreme Court opinions · 2005–2023</div>
+    <h1>Every Answer, <span class="s">Backed by the Opinion</span></h1>
+    <p>A research dataset of questions and answers on US Supreme Court decisions. Each answer is pinned to the exact passage of the Court's opinion that supports it, so you can check it in one click.</p>
+    <a class="cta" href="#explore"><span>Read a case</span><i>↗</i></a>
+  </div>
+</header>
+
+<section class="dark statement"><div class="wrap">
+  <p>In law, a fluent answer the source doesn't support is <span class="dim">worse than no answer at all.</span> USLegalQA ties every answer to the binding text of the Court's opinion, <span class="dim">not the syllabus or a dissent,</span> and measures how often the AI that wrote it got a quote wrong.</p>
+  <a class="cta" href="#trust"><span>See the findings</span><i>↗</i></a>
+</div></section>
+
+<section class="dark ringsec"><div class="wrap">
+  <h2>Grounded in the Court's <span class="s">own words</span></h2>
+  <p class="sub">Sixteen holdings and legal principles from the test set. Each quote is checked word for word against the opinion. Drag to turn, and click a card to read it in context.</p>
+  <div class="stage3d" id="stage"><div class="ring" id="ring"></div></div>
+</div></section>
+
+<section class="dark qs"><div class="wrap">
+  <h2>What a lawyer <span class="s">would ask first</span></h2>
+  <a class="row" href="#trust">Can I trust the quotes?<small>1 altered quote in 903 checked</small><i>↗</i></a>
+  <a class="row" href="#cases">Why simple checkers cry wolf<small>Real redlines from the review</small><i>↗</i></a>
+  <a class="row" href="#exam">Is the test fair?<small>No case on both sides of the exam</small><i>↗</i></a>
+  <a class="row" href="#book">Does reading the opinion help?<small>Open book beats specialised training</small><i>↗</i></a>
+  <a class="row" href="#coverage">Which areas of law are covered?<small>Criminal procedure to federal taxation</small><i>↗</i></a>
+</div></section>
+
+<section class="wrap stats">
+  <h2>A dataset built so every answer <span class="s">can be checked</span>.</h2>
+  <div class="sgrid">
+    <div><b>15,001</b><div class="lbl">Questions and answers</div><p>About 14 per opinion, covering the facts, the holding, the legal principles, the procedure and the outcome. Questions come from the early, middle and late parts of each opinion, because holdings usually appear late.</p></div>
+    <div><b>100%</b><div class="lbl">Answers pinned to a passage</div><p>Every answer stores the exact character position of its supporting passage, so it can be opened in the opinion and highlighted. A program verified all 15,001.</p></div>
+    <div><b>0.11%</b><div class="lbl">Quotes with altered wording</div><p>In a fully retained audit of 903 AI-written quotes, exactly one changed a word of the Court's text. Every other "failure" turned out to be a quirk of legal publishing.</p></div>
+  </div>
+</section>
+
+<section class="wrap finding" id="trust">
+  <div class="kicker">Finding 1 · Verification</div>
+  <h2>How strict is your checker? <span class="s">It changes the verdict.</span></h2>
+  <p class="lede">Each square is one of 903 quotes an AI pulled from 30 randomly chosen opinions. Pick a checking method to see how many quotes it would call "not in the opinion". The last button shows what a careful human reading actually found.</p>
+  <div class="panel">
+    <div class="toggle" id="methods"></div>
+    <div class="units" id="units" role="img" aria-label="903 quotes"></div>
+    <div class="readout"><b id="ro-n"></b><span id="ro-t"></span></div>
+    <div class="leg"><span><i style="background:#d6dadb"></i>Quote accepted</span><span><i style="background:var(--red)"></i>Quote rejected / unfaithful</span></div>
+  </div>
+</section>
+
+<section class="wrap finding" id="cases">
+  <div class="kicker">Finding 2 · Real examples from the review</div>
+  <h2>Most "failures" were the reporter's formatting, <span class="s">not the AI.</span></h2>
+  <p class="lede">Every one of the 178 quotes the final checker still rejected was read by hand against the opinion. Below is one real example of each kind, redlined against the Court's text.</p>
+  <div class="redkey"><span><del>Struck text</del> = in the opinion, missing from the AI's quote</span><span><ins>Underlined text</ins> = written by the AI, not in the opinion</span></div>
+  <div class="cases" id="redlines"></div>
+</section>
+
+<section class="wrap finding" id="exam">
+  <div class="kicker">Finding 3 · A fair test</div>
+  <h2>Don't grade the exam <span class="s">on the practice cases.</span></h2>
+  <p class="lede">There are about 14 questions per opinion. If you split the dataset by question, nearly every test question comes from an opinion the model already studied in training, like a bar exam built from the practice set. USLegalQA splits by opinion instead.</p>
+  <div class="exam">
+    <div class="panel"><h3>Split by question</h3><p>Test questions whose opinion was also in training</p><b class="big">99.9%</b><div class="dots" id="dots-q"></div></div>
+    <div class="panel"><h3>Split by opinion <span class="s">(used here)</span></h3><p>860 opinions for training, 107 for checking, 108 for the test</p><b class="big">0%</b><div class="dots" id="dots-o"></div></div>
+  </div>
+  <div class="leg"><span><i style="background:var(--red);border-radius:50%"></i>Test question from an opinion already seen in training</span><span><i style="background:#d6dadb;border-radius:50%"></i>Test question from an unseen opinion</span></div>
+</section>
+
+<section class="wrap finding" id="book">
+  <div class="kicker">Finding 4 · Open book vs. closed book</div>
+  <h2>Giving the AI the passage helps more <span class="s">than training it on law.</span></h2>
+  <p class="lede">A small open AI model (Llama 3.2, 3B) answered the 1,419 test questions in three ways. The score measures how closely its wording matches the reference answer. The gold tick is what an unrelated answer scores, so only the distance past the tick counts.</p>
+  <div class="panel">
+    <div class="bars" id="sys"></div>
+    <p class="note">The score is ROUGE-1 F1, the word overlap with the reference answer. Reading the passage adds 2.4–8.1× more than fine-tuning does, depending on the measure. Fine-tuning still helps on every run. The model showed no sign of having memorised these cases.</p>
+  </div>
+</section>
+
+<section class="wrap finding" id="coverage">
+  <div class="kicker">Coverage</div>
+  <h2>Issue areas as the <span class="s">Supreme Court Database</span> codes them.</h2>
+  <p class="lede">Case membership and issue areas come from the expert-coded Supreme Court Database. Opinion text comes from a dated public snapshot, so anyone can rebuild the same corpus.</p>
+  <div class="cov">
+    <div class="panel"><h3 style="font-size:18px;margin-bottom:16px">Questions by issue area</h3><div class="bars" id="cats"></div></div>
+    <div class="panel"><h3 style="font-size:18px;margin-bottom:16px">Questions by type</h3><div class="bars" id="types"></div>
+      <p class="note">"Legal principle" questions ask what rule the Court applied. "Holding" questions ask what it decided.</p></div>
+  </div>
+</section>
+
+<section class="dark explore" id="explore"><div class="wrap">
+  <h2>The case <span class="s">reader</span></h2>
+  <p class="lede">Pick a question to see the reference answer, what each AI said, and the supporting passage highlighted in the Court's opinion.</p>
+  <div class="ex">
+    <div class="col">
+      <div class="filters">
+        <input id="q" type="search" placeholder="Search questions or cases…" aria-label="Search">
+        <div class="r"><select id="ftype" aria-label="Question type"><option value="">All types</option></select>
+          <select id="fcat" aria-label="Issue area"><option value="">All issue areas</option></select></div>
+        <span class="count" id="count">Loading…</span>
+      </div>
+      <ul id="list" role="listbox" aria-label="Questions"></ul>
+    </div>
+    <div class="doc" id="detail"><div class="empty">Loading…</div></div>
+  </div>
+</div></section>
+
+<section class="dark qsec">
+  <div class="txt">
+    <blockquote>"Slicing the opinion text at the stored position returns the supporting passage, <span class="s">character for character.</span>"</blockquote>
+    <div class="by"><span>Verified for all 15,001 pairs</span><span>MSc dissertation</span></div>
+    <div class="foot"><p>Gisma University of Applied Sciences, supervised by Prof. Dr. Muhammad Tanvir Afzal. Code, data and every number on this page are in the repository.</p>
+      <a class="cta" href="https://github.com/Minhal-Zafar/USLegalQA"><span>View on GitHub</span><i>↗</i></a></div>
+  </div>
+  <canvas id="art" aria-hidden="true"></canvas>
+</section>
+
+<footer>
+  <div class="strip" id="strip"></div>
+  <div class="wrap">
+    <div class="fcols">
+      <div><h5>Explore</h5><a href="#trust">Findings</a><a href="#cases">Real examples</a><a href="#explore">Case reader</a></div>
+      <div><h5>Project</h5><a href="https://github.com/Minhal-Zafar/USLegalQA">GitHub</a><a href="https://github.com/Minhal-Zafar/USLegalQA/blob/main/data/dataset/uslegalqa_v3_audited.jsonl">Dataset (JSONL)</a><a href="https://github.com/Minhal-Zafar/USLegalQA#7-limitations-stated-honestly">Limitations</a></div>
+      <div><h5>Author</h5><a href="https://www.linkedin.com/in/minhal-zafar/">Minhal Zafar · LinkedIn</a><a href="https://github.com/Minhal-Zafar">GitHub profile</a></div>
+      <div><h5>Please note</h5><p>A verified passage shows that an answer is grounded in the opinion. It does not show the answer is legally correct, and no expert legal annotation was done. This is research data, not legal advice.</p></div>
+    </div>
+    <div class="copy">Opinion text: COLD Cases (Harvard Library Innovation Lab &amp; Free Law Project). Case metadata: Supreme Court Database. © Minhal Zafar</div>
+  </div>
+</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nice=s=>({first_amendment:"First Amendment"})[s]||s.replace(/_/g," ").replace(/^./,c=>c.toUpperCase());
+addEventListener("scroll",()=>$("nav").classList.toggle("solid",scrollY>innerHeight*.7),{passive:true});
+
+// ---------- Finding 1: 903-quote unit chart (numbers from data/diagnostic/verification_report.json) ----------
+const N=903,METHODS=[["Exact match",75.9,"A word-for-word string match calls these quotes missing from the opinion."],
+  ["+ ignore spacing & quote marks",65.0,"Straight vs. curly quotes and line breaks no longer count as differences."],
+  ["+ match word sequences",53.5,"Small gaps such as hyphenation are tolerated."],
+  ["+ ignore page headers & footnotes",19.7,"The final checker. What's left was read by hand."],
+  ["Careful human reading",null,"Unfaithful in any sense: 1 changed word, 2 misleading splices and 1 quote supplied from memory. Everything else was genuine."]];
+const units=$("units");for(let i=0;i<N;i++)units.appendChild(document.createElement("i"));
+// fixed pseudo-random order so stricter methods flag a superset of looser ones
+const order=[...Array(N).keys()].sort((a,b)=>((a*7919)%N)-((b*7919)%N));
+function showMethod(k){
+  const [,pct,txt]=METHODS[k];const n=pct==null?4:Math.round(N*pct/100);
+  [...units.children].forEach((u,i)=>{const r=order.indexOf(i);u.className=r<n?(pct==null?"real":"flag"):""});
+  $("ro-n").textContent=pct==null?"4 of 903":`${n} of 903`;
+  $("ro-t").textContent=(pct==null?"0.44% unfaithful, and only 1 (0.11%) actually changed the Court's words. ":`${pct}% flagged. `)+txt;
+  $("methods").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",i===k));
+}
+METHODS.forEach(([l],i)=>{const b=document.createElement("button");b.textContent=l;b.onclick=()=>showMethod(i);$("methods").appendChild(b)});
+showMethod(0);
+
+// ---------- Finding 3: exam dots ----------
+for(let i=0;i<60;i++){$("dots-q").insertAdjacentHTML("beforeend",`<i class="${i<60?"seen":""}"></i>`);$("dots-o").insertAdjacentHTML("beforeend","<i></i>")}
+
+// ---------- Finding 4: systems (data/results/evaluation.json, ROUGE-1 F; floor = vs. unrelated reference) ----------
+function bars(host,rows,max,fmt){rows.forEach(([lab,sub,v,floor])=>{const w=Math.max(0,v)/max*100;
+  host.insertAdjacentHTML("beforeend",`<div class="bar-row"><span class="lab">${lab}${sub?`<small>${sub}</small>`:""}</span><div class="track"><div class="bar" style="width:${w}%"></div><span class="val" style="left:${w}%">${fmt(v)}</span>${floor!=null?`<span class="floor" style="left:calc(${floor/max*100}% - 1px)" title="Unrelated-answer score ${fmt(floor)}"></span>`:""}</div></div>`)})}
+bars($("sys"),[["Closed book","Question and case name only",.2093,.1527],["Open book","Given the opinion passage",.4546,.2009],["Open book + specialised","Same, after fine-tuning on the training set",.5546,.1971]],.7,v=>v.toFixed(2));
+
+// ---------- data-driven parts ----------
+const SYS={ref:"Reference answer",b1:"AI, closed book",b2:"AI, reading the passage",f1:"Specialised AI"};
+const SYSNOTE={ref:"The answer stored in the dataset, tied to the highlighted passage.",b1:"Saw only the question and the case name.",b2:"Saw the question and the passage.",f1:"Saw the passage and was also fine-tuned on the training opinions."};
+const WHY={citation_omitted:["Citation left out","The AI quoted the Court correctly but dropped the case citation in the middle, as lawyers often do with an ellipsis."],
+  page_furniture:["Split by a page break","In the slip opinion a word runs across a page, with footnotes and the running header in between. The AI quoted it as one word."],
+  unmarked_omission:["Omission without an ellipsis","Every word is the Court's and in order, but a stretch of text was skipped without marking it."],
+  encoding_artefact:["Corrupted character in the source","The source file holds a garbled byte where a symbol should be. The AI wrote a clean character instead."],
+  misquotation:["Misleading splice","Real words of the Court, spliced together so they read differently. Unfaithful."],
+  from_memory:["Quoted from memory","The cited case is real and accurately quoted, but the passage wasn't in the text the AI was given. Unfaithful."],
+  fabrication:["Changed a word","The only quote in 903 that altered the Court's wording. Unfaithful."]};
+const ORDER=["citation_omitted","page_furniture","unmarked_omission","encoding_artefact","misquotation","from_memory","fabrication"];
+
+fetch("data/extra.json").then(r=>r.json()).then(x=>{
+  // redlines
+  $("redlines").innerHTML=ORDER.filter(k=>x.examples[k]).map(k=>{const e=x.examples[k],[t,why]=WHY[k];
+    const txt=e.segs.map(([s,v])=>{v=k==="encoding_artefact"?v.replace(/[\x80-\x9f]/g,"⟨garbled byte⟩").replace(/�/g,"⟨replacement mark⟩"):v;
+      return s==="same"?esc(v):s==="source"?`<del>${esc(v)}</del>`:`<ins>${esc(v)}</ins>`}).join(" ");
+    const quoted=/^["“]/.test(e.segs[0][1]); // span already opens with a quote mark
+    return `<article class="rl${["misquotation","from_memory","fabrication"].includes(k)?" bad":""}"><h4>${t}<em>${e.count} of 178</em></h4><p class="why">${why}</p><div class="text">${quoted?txt:`“${txt}”`}</div><div class="case">${esc(e.case)}</div></article>`}).join("");
+  // coverage
+  const tot=Object.values(x.coverage.types).reduce((a,b)=>a+b,0);
+  const cats=Object.entries(x.coverage.cats).sort((a,b)=>b[1]-a[1]);
+  bars($("cats"),cats.map(([k,v])=>[nice(k),"",v/tot*100,null]),32,v=>v.toFixed(1)+"%");
+  bars($("types"),Object.entries(x.coverage.types).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[nice(k),"",v/tot*100,null]),62,v=>v.toFixed(1)+"%");
+  // ring + strip
+  ringInit(x.cards);
+  $("strip").innerHTML=[...x.cards,...x.cards].map(c=>`<div><span>${esc(c.cite||"")} · ${c.year}</span><b>${esc(c.case)}</b></div>`).join("");
+  art(x.cards);
+});
+
+// ---------- 3D ring of opinion cards ----------
+function ringInit(cards){
+  const ring=$("ring"),n=cards.length,R=Math.round(250/2/Math.tan(Math.PI/n))+60;
+  cards.forEach((c,i)=>{const b=document.createElement("button");b.className="qcard";
+    b.style.transform=`rotateY(${i*360/n}deg) translateZ(${R}px)`;
+    const q=c.quote.length>190?c.quote.slice(0,187)+"…":c.quote;
+    b.innerHTML=`<span class="meta">${esc(nice(c.cat))} · ${c.year}</span><blockquote>“<mark>${esc(q)}</mark>”</blockquote><span class="case">${esc(c.case)}</span><span class="meta" style="margin-top:6px">${esc(c.cite||"")}</span>`;
+    b.onclick=()=>{if(!moved){openPair(c.i);$("explore").scrollIntoView()}};ring.appendChild(b)});
+  let ang=0,vel=.12,drag=null,moved=false;
+  const st=$("stage");
+  st.addEventListener("pointerdown",e=>{drag={x:e.clientX,a:ang};moved=false;st.setPointerCapture(e.pointerId)});
+  st.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>4)moved=true;ang=drag.a+dx*.25});
+  st.addEventListener("pointerup",()=>{drag=null});
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  (function tick(){if(!drag&&!reduce)ang-=vel;ring.style.transform=`translateZ(${-R}px) rotateX(-8deg) rotateY(${ang}deg)`;requestAnimationFrame(tick)})();
+}
+
+// ---------- cinematic image: a page of real opinion text, blurred, with the verified passage glowing ----------
+function art(cards){
+  const c=$("art"),dpr=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;
+  const g=c.getContext("2d");g.scale(dpr,dpr);
+  const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,"#1d2224");bg.addColorStop(1,"#3a4245");g.fillStyle=bg;g.fillRect(0,0,w,h);
+  g.save();g.translate(w*.12,h*.08);g.rotate(-.06);
+  const lines=cards.flatMap(c=>c.quote.match(/.{1,46}(\s|$)/g)||[]);
+  g.filter="blur(1.6px)";g.font="22px 'EB Garamond', Georgia, serif";
+  lines.slice(0,Math.ceil(h/34)+4).forEach((l,i)=>{
+    if(i>=7&&i<=9){g.fillStyle="rgba(232,196,90,.38)";g.fillRect(-6,i*34-22,g.measureText(l).width+12,30)}
+    g.fillStyle=i>=7&&i<=9?"rgba(255,248,225,.95)":`rgba(230,232,232,${.18+.25*Math.sin(i/3)**2})`;g.fillText(l.trim(),0,i*34)});
+  g.restore();g.filter="none";
+  const v=g.createRadialGradient(w*.5,h*.45,h*.15,w*.5,h*.5,h*.85);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(0,0,0,.6)");g.fillStyle=v;g.fillRect(0,0,w,h);
+  const img=g.getImageData(0,0,c.width,c.height),p=img.data;for(let i=0;i<p.length;i+=4){const n=(Math.random()-.5)*28;p[i]+=n;p[i+1]+=n;p[i+2]+=n}g.putImageData(img,0,0);
+}
+
+// ---------- case reader ----------
+let INDEX=[],current=null;const cache={};
+fetch("data/index.json").then(r=>r.json()).then(rows=>{
+  INDEX=rows; // [i, cluster_id, case, year, type, category, question]
+  [...new Set(rows.map(r=>r[4]))].sort().forEach(t=>$("ftype").add(new Option(nice(t),t)));
+  [...new Set(rows.map(r=>r[5]))].sort().forEach(c=>$("fcat").add(new Option(nice(c),c)));
+  render();const m=location.hash.match(/pair=(\d+)/);openPair(m?+m[1]:rows[0][0],false);
+}).catch(()=>{$("detail").innerHTML='<div class="empty">Could not load data. Open this page over HTTP, not as a local file.</div>'});
+["q","ftype","fcat"].forEach(id=>$(id).addEventListener("input",render));
+function render(){
+  const q=$("q").value.toLowerCase().trim(),t=$("ftype").value,c=$("fcat").value;
+  const shown=INDEX.filter(r=>(!t||r[4]===t)&&(!c||r[5]===c)&&(!q||r[6].toLowerCase().includes(q)||r[2].toLowerCase().includes(q)));
+  $("count").textContent=`${shown.length.toLocaleString()} of ${INDEX.length.toLocaleString()} test questions`;
+  // shortcut: renders the first 400 matches only; add virtual scrolling if the list ever needs all at once.
+  $("list").innerHTML=shown.slice(0,400).map(r=>`<li role="option" data-i="${r[0]}" aria-selected="${current===r[0]}"><span class="tag">${nice(r[4])}</span>${esc(r[6])}<span class="c">${esc(r[2])}, ${r[3]}</span></li>`).join("");
+  $("list").querySelectorAll("li").forEach(li=>li.onclick=()=>openPair(+li.dataset.i));
+}
+async function openPair(i,push=true){
+  current=i;document.querySelectorAll("#list li").forEach(li=>li.setAttribute("aria-selected",+li.dataset.i===i));
+  const row=INDEX.find(r=>r[0]===i);if(!row)return;if(push)history.replaceState(null,"","#pair="+i);
+  const op=cache[row[1]]||(cache[row[1]]=await fetch(`data/op/${row[1]}.json`).then(r=>r.json()));if(current!==i)return;
+  const p=op.pairs.find(x=>x.i===i),d=$("detail");
+  d.innerHTML=`<div class="qa"><span class="tag">${nice(p.type)}</span><span class="tag">${nice(row[5])}</span><span class="tag">${p.pos} in opinion</span>
+    <h3>${esc(p.q)}</h3><div class="tabs" role="tablist">${Object.keys(SYS).map(k=>`<button role="tab" data-k="${k}" aria-selected="${k==="ref"}">${SYS[k]}</button>`).join("")}</div>
+    <p class="ans" id="ans"></p><div class="ans-note" id="ans-note"></div></div>
+    <div class="opbar"><span><i class="s" style="font-size:16px">${esc(op.case)}</i>, ${esc(op.citation||"")} (${(op.date||"").slice(0,4)})</span><button id="jump">Jump to passage ↓</button></div><div id="optext"></div>`;
+  const setAns=k=>{$("ans").textContent=k==="ref"?p.a:p.pred[k];$("ans-note").textContent=SYSNOTE[k];d.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k))};
+  d.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>setAns(b.dataset.k));setAns("ref");
+  const box=$("optext"),t=op.text,mark=document.createElement("mark");mark.textContent=t.slice(p.s,p.e);box.append(t.slice(0,p.s),mark,t.slice(p.e));
+  const jump=()=>box.scrollTo({top:mark.offsetTop-box.offsetTop-90,behavior:"smooth"});$("jump").onclick=jump;requestAnimationFrame(jump);
+}
+</script>
+</body>
+</html>
