@@ -228,6 +228,9 @@ The records removed by the audit, and why, are in `data/dataset/excluded_opinion
 | `flag_numbers.py` | flag answers whose numbers are not in their span |
 | `coverage_bias.py` | test whether missing cases differ by year or issue area |
 | `length_control.py` | how much of the fine-tuning gain is answer length |
+| `annotation.py` | blind relabelling and expert-validation sheets; inter-annotator kappa |
+| `leakage_split.py` | controlled train-test leakage experiment |
+| `retrieve.py` | BM25 retriever replacing the gold-centred passage |
 | `verify_diagnostic.py` | the retained re-measurement behind Table 4.2 |
 | `assess_quality.py` | automatic question-quality signals |
 
