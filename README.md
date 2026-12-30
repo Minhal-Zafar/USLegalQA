@@ -39,11 +39,11 @@ These become three research questions:
 | Property | Value |
 |---|---|
 | Opinions | **1,075** US Supreme Court opinions, 2005–2023 |
-| Question–answer pairs | **15,001** (about 14 per opinion) |
+| Question–answer pairs | **14,922** (about 14 per opinion) |
 | Answers with a verified supporting span | **100%**, stored with character offsets |
-| Question types | legal principle 55.3%, holding 23.7%, facts 13.4%, procedural 4.3%, outcome 3.3% |
+| Question types | legal principle 55.2%, holding 23.8%, facts 13.4%, procedural 4.3%, outcome 3.3% |
 | Issue areas | expert-coded by the Supreme Court Database (criminal procedure 28.5% of opinions, economic activity 19.7%, civil rights 16.9%, …) |
-| Split | by **opinion**: 860 / 107 / 108 opinions (12,101 / 1,481 / 1,419 pairs) |
+| Split | by **opinion**: 860 / 107 / 108 opinions (12,022 / 1,481 / 1,419 pairs) |
 | Generator | Claude Haiku 4.5, temperature 0.3 |
 
 Each record looks like this, simplified:
@@ -60,7 +60,7 @@ Each record looks like this, simplified:
 }
 ```
 
-Slicing the opinion text at `span_start:span_end` returns the supporting span character for character. This was checked for all 15,001 pairs.
+Slicing the opinion text at `span_start:span_end` returns the supporting span character for character. This was checked for all 14,922 pairs. 819 answers (5.5%) contain a number that is not in their span; they are kept but flagged (`number_check`, `numbers_not_in_span`).
 
 ---
 
@@ -69,7 +69,7 @@ Slicing the opinion text at `span_start:span_end` returns the supporting span ch
 ```
  1 ACQUISITION                2 GENERATION                     3 DATASET              4 EVALUATION
  ─────────────                ────────────                     ─────────              ────────────
- SCDB case list  ─┐           chunk into 900-word windows      15,001 pairs           B0 extractive
+ SCDB case list  ─┐           chunk into 900-word windows      14,922 pairs           B0 extractive
  COLD Cases text ─┴► join ─►  label each early/middle/late ─►  split BY OPINION  ─►   B1 closed book
          segment (keep only    LLM writes Q, A + quoted span   (0% overlap)            B2 open book
          the Court's opinion)  verify span is really there ─┐                          F1 fine-tuned
@@ -116,8 +116,8 @@ Each system is scored with ROUGE, METEOR, BERTScore and Sentence-BERT. Every sco
 
 ### RQ1: yes, it can be built, and the generator rarely invents quotes
 
-- 15,001 pairs from 1,075 opinions, each with a verified, recoverable span.
-- In a fully retained diagnostic run (903 candidates from 30 random opinions), exactly **one** quotation contained wording absent from the source: a single altered word. That is a **fabrication rate of 0.11%** (95% CI 0.003–0.62%).
+- 14,922 pairs from 1,075 opinions, each with a verified, recoverable span.
+- In a fully retained diagnostic run (903 candidates from 30 random opinions), exactly **one** quotation contained wording absent from the source: a single altered word. That is a **quotation fabrication rate of 0.11%** (95% CI 0.003–0.62%); counting three weaker forms of unfaithfulness, 0.44% (0.12–1.13%). Both concern quoted spans, not whether answers are legally correct, which no expert has yet checked.
 
 ### RQ2: standard measurement badly misstates quality, in three ways
 
@@ -129,26 +129,27 @@ Each system is scored with ROUGE, METEOR, BERTScore and Sentence-BERT. Every sco
 | + whitespace and quote normalisation | 65.0% |
 | + word-sequence matching | 53.5% |
 | + publication-artefact removal (final) | 19.7% |
-| **Actual fabrication (classified by hand)** | **0.11%** |
+| **Quotation fabrication (classified)** | **0.11%** |
 
-A naive pipeline would report a generator that fabricates 0.11% as failing 75.9% of the time, an overstatement of more than 600 times. The 178 remaining failures were classified by hand. Nearly all are verbatim quotes broken by legal-publishing features: omitted citations (81), page headers and footnotes of slip opinions (74), unmarked omissions of running text (13), and encoding faults (6). Only 4 were unfaithful in any sense.
+A naive pipeline would report a generator that fabricates 0.11% as failing 75.9% of the time, an overstatement of more than 600 times. The 178 remaining failures were classified by the author, starting from a class suggested by Claude for each; the author changed 7 of the 178 (see `data/diagnostic/classification_method.md`). A blind relabelling by two independent annotators is planned. Nearly all are verbatim quotes broken by legal-publishing features: omitted citations (81), page headers and footnotes of slip opinions (74), unmarked omissions of running text (13), and encoding faults (6). Only 4 were unfaithful in any sense.
 
 **2. Prompt design and output validation govern question quality.**
 
-| Signal | Pilot, original prompt | Released dataset |
-|---|---|---|
-| Answers copying their span | 45.6% | 0.8% |
-| Questions requiring reasoning | 16.5% | 56.5% |
+| Signal | Pilot, original prompt | Revised prompt, before filtering | Released dataset |
+|---|---|---|---|
+| Answers copying their span | 45.6% | 2.4% | 0.8% |
+| Questions requiring reasoning | 16.5% | 56.3% | 56.4% |
 
-Even with the revised prompt, the copy filter still rejects 7.8% of candidates. Without such controls, a "generative" dataset silently turns into a span-extraction one.
+The released copying rate is measured after the copy filter, so part of the fall is built in. The middle column (the 903 unfiltered diagnostic candidates, 30 different opinions) shows that most of it comes from the prompt. The filter still rejects 7.8% of candidates. Without such controls, a "generative" dataset silently turns into a span-extraction one.
 
-**3. Splitting by question leaks almost everything.** With about 14 questions per opinion, a random question-level split puts the source opinion of **99.9%** of test questions in training. Splitting by opinion gives 0%.
+**3. Splitting by question leaks almost everything.** With about 14 questions per opinion, a random question-level split puts the source opinion of **99.9%** of test questions in training. That is close to arithmetically certain; how much it inflates scores is not yet measured. Splitting by opinion gives 0%.
 
 ### RQ3: the passage matters more than fine-tuning
 
 | System | ROUGE-1 F | BERTScore (rescaled) |
 |---|---|---|
 | B0 extractive | 0.237 | −0.040 |
+| B0-span (gold evidence span as answer) | 0.468 | 0.235 |
 | B1 closed book | 0.209 | 0.076 |
 | B2 open book | 0.455 | 0.373 |
 | **F1 fine-tuned** (3 seeds) | **0.555** | **0.475** (SD 0.0008) |
@@ -169,7 +170,7 @@ Reported performance for LLM-generated legal QA datasets depends heavily on meas
 Before release, every reported figure was checked line by line against the code and data. The audit found and fixed real problems:
 
 - **Wrong documents:** 19 records held the wrong document, such as a same-name case from another year or a cert-denial statement. They were removed.
-- **Missed dissents:** the segmenter had missed dissents whose opening lists several Justices, or is hyphenated across a line. In 603 opinions, concurrences and dissents were being kept as "the Court's" text. The segmenter was fixed, and the affected text and pairs (2,500) were removed.
+- **Missed dissents:** the segmenter had missed dissents whose opening lists several Justices, or is hyphenated across a line. In 603 opinions, concurrences and dissents were being kept as "the Court's" text. The segmenter was fixed, and the affected text and pairs (2,500) were removed. A later check after supervisor review found five more opinions whose separate-writing headings wrap over lines or use mixed case (Plains Commerce Bank, Herring, NFIB v. Sebelius, RJR Nabisco, Americans for Prosperity); `trim_missed_writings.py` cut them, removing 79 more pairs.
 - **Unrepresentative verification sample:** the verification comparison had been measured on 2005 opinions only, which are unusually clean, and the raw data was not kept. It was re-measured on a random sample with every candidate retained, and the failures were classified by hand.
 - **Mislabelled floor:** one system's floor had been reported as if it were a single "corpus floor". Now every system is shown against its own.
 - **Split not really stratified:** the split was intended to be stratified by issue area, but was drawn before the issue areas had been added to the records. It is kept as drawn and documented in `split_report.json`.
@@ -184,7 +185,9 @@ The records removed by the audit, and why, are in `data/dataset/excluded_opinion
 - **One generator.** Questions and reference answers come from a single model, so scores may partly reward matching its style.
 - **Grounded is not the same as correct.** A verified span proves the answer is anchored in the text, not that it is legally right. There was no expert legal annotation.
 - **Selection by verification.** About one candidate in five was discarded, mostly genuine quotes broken by page layout, so the released pairs are a selected subset.
-- **Fine-tuned on uncorrected data.** F1 was trained before the corpus corrections; 15% of its training pairs were later removed.
+- **Fine-tuned on uncorrected data.** F1 was trained before the corpus corrections; 2,286 of its 14,308 training pairs (16.0%) were later removed. It is being retrained.
+- **Coverage.** 342 of the 1,417 eligible cases (24.1%) are missing, unevenly by year and issue area (`coverage_bias.py`, `data/results/coverage_bias.json`).
+- **AI assistance.** Claude Haiku 4.5 wrote the questions and answers. An AI coding assistant (Claude) helped write the code and suggested classes for the verification failures.
 - **Scope.** One court, 2005–2023. The segmentation relies on US Reports conventions.
 
 ---
@@ -194,7 +197,7 @@ The records removed by the audit, and why, are in `data/dataset/excluded_opinion
 | Path | What it is |
 |---|---|
 | `src/uslegalqa/` | the pipeline code (see below) |
-| `data/dataset/uslegalqa_v3_audited.jsonl` | **the released dataset** (15,001 pairs) |
+| `data/dataset/uslegalqa_v3_audited.jsonl` | **the released dataset** (14,922 pairs) |
 | `data/dataset/splits/` | train / val / test by opinion, plus `split_report.json` |
 | `data/dataset/excluded_opinions.json`, `trimmed_opinions.json` | what the audit removed, and why |
 | `data/cleaned/opinions_audited.jsonl` | the binding text of each opinion |
@@ -206,7 +209,8 @@ The records removed by the audit, and why, are in `data/dataset/excluded_opinion
 | `USLegalQA_Figures.ipynb` | regenerates every figure and algorithm card into `figures/` |
 | `docs/build_figures_notebook.py` | generates `USLegalQA_Figures.ipynb` |
 | `.env.example` | the API key names the generation scripts expect |
-| `tests/` | 225 automated tests |
+| `tests/` | 226 automated tests |
+| `LICENSE` | MIT for the code; the generated pairs are not licensed yet (see the file) |
 
 **Main modules in `src/uslegalqa/`:**
 
@@ -219,7 +223,11 @@ The records removed by the audit, and why, are in `data/dataset/excluded_opinion
 | `generate.py` | prompt the LLM, verify each span (`locate_span`), reject copied answers |
 | `split.py` | split by opinion; measure what a question-level split would leak |
 | `baselines.py` | run B0, B1 and B2 |
-| `evaluate.py`, `eval_sbert.py` | scoring, floors, bootstrap CIs, paired tests |
+| `evaluate.py`, `eval_sbert.py` | scoring, floors, opinion-level bootstrap CIs, paired tests |
+| `trim_missed_writings.py` | cut five opinions whose separate writings the segmenter missed |
+| `flag_numbers.py` | flag answers whose numbers are not in their span |
+| `coverage_bias.py` | test whether missing cases differ by year or issue area |
+| `length_control.py` | how much of the fine-tuning gain is answer length |
 | `verify_diagnostic.py` | the retained re-measurement behind Table 4.2 |
 | `assess_quality.py` | automatic question-quality signals |
 

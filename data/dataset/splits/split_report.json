@@ -7,9 +7,9 @@
   ],
   "note": "Opinion assignment is the v1 split (drawn before SCDB issue areas were backfilled, so not stratified by issue area for most opinions). Opinions and pairs removed by audit_corpus.py (wrong documents; text past the first separate writing) are dropped; no opinion moved between splits.",
   "leakage": {
-    "pairs": 15001,
+    "pairs": 14922,
     "opinions": 1075,
-    "mean_pairs_per_opinion": 14.0,
+    "mean_pairs_per_opinion": 13.9,
     "pair_level_contamination": 0.9992,
     "pair_level_trials": 20,
     "opinion_level_contamination": 0.0
@@ -17,22 +17,22 @@
   "splits": [
     {
       "split": "train",
-      "pairs": 12101,
+      "pairs": 12022,
       "opinions": 860,
       "question_types": {
-        "legal_principle": 6670,
-        "holding": 2872,
-        "facts": 1628,
+        "legal_principle": 6604,
+        "holding": 2863,
+        "facts": 1625,
         "procedural": 532,
-        "outcome": 399
+        "outcome": 398
       },
       "categories": {
-        "criminal_procedure": 3275,
-        "economic_activity": 2325,
-        "civil_rights": 1954,
+        "criminal_procedure": 3267,
+        "economic_activity": 2314,
+        "civil_rights": 1947,
         "judicial_power": 1276,
-        "first_amendment": 829,
-        "federalism": 711,
+        "first_amendment": 824,
+        "federalism": 663,
         "due_process": 415,
         "privacy": 366,
         "unions": 310,

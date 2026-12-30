@@ -1,7 +1,7 @@
 """Score system predictions against the USLegalQA test set.
 
 Reports ROUGE (F1, precision, recall) and raw and rescaled BERTScore with
-bootstrap CIs, a corpus floor (each prediction scored against an unrelated
+opinion-level (cluster) bootstrap CIs, a corpus floor (each prediction scored against an unrelated
 reference from the same test set), and paired bootstrap comparisons.
 
 Input: JSONL, one object per test item, with at least:
@@ -71,42 +71,71 @@ def rouge_scores(refs: list[str], hyps: list[str]) -> dict[str, np.ndarray]:
     return {k: np.array(v) for k, v in out.items()}
 
 
+_SCORER = None
+_LAST: tuple = (None, None)  # (key, rescaled F1) of the previous call
+
+
 def bert_scores(refs: list[str], hyps: list[str], rescale: bool,
                 batch_size: int) -> np.ndarray:
+    """BERTScore F1. Rescaling is linear in the raw score, so a raw call right
+    after a rescaled call on the same texts (or vice versa) reuses it."""
+    global _SCORER, _LAST
     try:
-        from bert_score import score as bs
+        from bert_score import BERTScorer
     except ImportError:
         sys.exit("bert-score is required:  pip install bert-score")
-    _, _, f1 = bs(hyps, refs, lang="en", rescale_with_baseline=rescale,
-                  batch_size=batch_size, verbose=False)
-    return f1.numpy()
+    if _SCORER is None:
+        _SCORER = BERTScorer(lang="en", rescale_with_baseline=True, batch_size=batch_size)
+    key = hash((tuple(refs), tuple(hyps)))
+    if _LAST[0] != key:
+        _, _, f1 = _SCORER.score(hyps, refs, verbose=False)
+        _LAST = (key, f1.numpy())
+    rescaled = _LAST[1]
+    b = float(_SCORER.baseline_vals[2])
+    return rescaled if rescale else rescaled * (1 - b) + b
 
 
-def bootstrap_ci(values: np.ndarray, n_boot: int = 2000,
+def resampled_means(values: np.ndarray, groups, n_boot: int,
+                    rng: np.random.Generator) -> np.ndarray:
+    """Bootstrap means, resampling whole opinions when `groups` is given.
+
+    Questions from one opinion are correlated, so resampling single questions
+    understates the interval; resampling opinions (a cluster bootstrap) does not.
+    """
+    if groups is None:
+        n = len(values)
+        return values[rng.integers(0, n, size=(n_boot, n))].mean(axis=1)
+    _, inv = np.unique(np.asarray(groups), return_inverse=True)
+    sums = np.bincount(inv, weights=values)
+    counts = np.bincount(inv).astype(float)
+    pick = rng.integers(0, len(sums), size=(n_boot, len(sums)))
+    return sums[pick].sum(axis=1) / counts[pick].sum(axis=1)
+
+
+def bootstrap_ci(values: np.ndarray, groups=None, n_boot: int = 2000,
                  alpha: float = 0.05, seed: int = 0) -> dict:
     values = np.asarray(values, dtype=float)
     n = len(values)
     if n == 0:
         return {"mean": float("nan"), "ci95": [float("nan")] * 2, "n": 0}
     rng = np.random.default_rng(seed)
-    means = values[rng.integers(0, n, size=(n_boot, n))].mean(axis=1)
+    means = resampled_means(values, groups, n_boot, rng)
     lo, hi = np.percentile(means, [100 * alpha / 2, 100 * (1 - alpha / 2)])
     return {"mean": round(float(values.mean()), 4),
             "ci95": [round(float(lo), 4), round(float(hi), 4)],
             "n": n}
 
 
-def paired_bootstrap(a: np.ndarray, b: np.ndarray, n_boot: int = 2000,
-                     seed: int = 0) -> dict:
+def paired_bootstrap(a: np.ndarray, b: np.ndarray, groups=None,
+                     n_boot: int = 2000, seed: int = 0) -> dict:
     """Compare two systems on the SAME items.
 
     Pairing removes the item-difficulty variance the systems share, which
     independent confidence intervals would ignore.
     """
     d = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
-    n = len(d)
     rng = np.random.default_rng(seed)
-    means = d[rng.integers(0, n, size=(n_boot, n))].mean(axis=1)
+    means = resampled_means(d, groups, n_boot, rng)
     p_better = float((means > 0).mean())
     return {
         "mean_difference": round(float(d.mean()), 4),
@@ -149,6 +178,7 @@ def score_system(records: list[dict], batch_size: int, seed: int,
                  with_floor: bool) -> tuple[dict, dict]:
     refs = [r["answer"] for r in records]
     hyps = [r.get("prediction") or "" for r in records]
+    opinions = np.array([r.get("cluster_id") for r in records])
 
     per_item: dict[str, np.ndarray] = {}
     per_item.update(rouge_scores(refs, hyps))
@@ -157,7 +187,7 @@ def score_system(records: list[dict], batch_size: int, seed: int,
 
     report: dict[str, Any] = {
         "n": len(records),
-        "overall": {m: bootstrap_ci(per_item[m], seed=seed) for m in METRICS},
+        "overall": {m: bootstrap_ci(per_item[m], opinions, seed=seed) for m in METRICS},
         "diagnostics": diagnostics(refs, hyps),
     }
 
@@ -168,7 +198,7 @@ def score_system(records: list[dict], batch_size: int, seed: int,
             groups[r.get(field) or "unknown"].append(i)
         report["by"][field] = {
             g: {"n": len(idx),
-                **{m: bootstrap_ci(per_item[m][idx], seed=seed) for m in
+                **{m: bootstrap_ci(per_item[m][idx], opinions[idx], seed=seed) for m in
                    ("rouge1_f", "bertscore_rescaled")}}
             for g, idx in sorted(groups.items())
         }
@@ -186,11 +216,11 @@ def score_system(records: list[dict], batch_size: int, seed: int,
         report["floor"] = {
             "note": ("each prediction scored against an unrelated reference "
                      "from the same test set"),
-            "rouge1_f": bootstrap_ci(floor_rouge["rouge1_f"], seed=seed),
+            "rouge1_f": bootstrap_ci(floor_rouge["rouge1_f"], opinions, seed=seed),
             "bertscore_raw": bootstrap_ci(
-                bert_scores(shuffled, hyps, False, batch_size), seed=seed),
+                bert_scores(shuffled, hyps, False, batch_size), opinions, seed=seed),
             "bertscore_rescaled": bootstrap_ci(
-                bert_scores(shuffled, hyps, True, batch_size), seed=seed),
+                bert_scores(shuffled, hyps, True, batch_size), opinions, seed=seed),
         }
 
     return report, per_item
@@ -292,6 +322,7 @@ def main() -> None:
             print(f"\n  {other} - {ref_name}")
             for m in ("rouge1_f", "bertscore_rescaled"):
                 res = paired_bootstrap(per_item[other][m], per_item[ref_name][m],
+                                       [k[0] for k in keys[ref_name]],
                                        seed=args.seed)
                 comparisons[other][m] = res
                 sig = "significant" if res["p_value"] < 0.05 else "not significant"

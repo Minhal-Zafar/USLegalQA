@@ -2,6 +2,8 @@
 
 Systems:
   B0  extractive    Leading sentences of the source passage. No model.
+  B0span evidence   The gold supporting span itself. No model; the ceiling of
+                    simply returning the evidence.
   B1  closed-book   Question only; measures recall from pre-training.
   B2  open-book     Question plus the source passage; measures comprehension.
   B3  few-shot      B1 with three worked examples.
@@ -14,6 +16,7 @@ Backends:
 
 Usage:
     python -m uslegalqa.baselines --system b0
+    python -m uslegalqa.baselines --system b0span
     python -m uslegalqa.baselines --system b1 --backend hf --model meta-llama/Llama-3.2-3B-Instruct
     python -m uslegalqa.baselines --system b2 --backend hf --model meta-llama/Llama-3.2-3B-Instruct
     python -m uslegalqa.baselines --system b1 --backend anthropic --model claude-haiku-4-5-20251001 --limit 200
@@ -31,7 +34,7 @@ from pathlib import Path
 
 import yaml
 
-SYSTEMS = ("b0", "b1", "b2", "b3")
+SYSTEMS = ("b0", "b0span", "b1", "b2", "b3")
 
 CLOSED_BOOK = """You are a US legal expert. Answer the question about the Supreme Court case below.
 
@@ -242,6 +245,8 @@ def run(cfg: dict, system: str, backend, test_path: Path, out_path: Path,
 
             if system == "b0":
                 prediction = extractive_answer(passage_for(pair, opinion))
+            elif system == "b0span":
+                prediction = pair["supporting_span"]
             else:
                 prediction = backend.generate(build_prompt(system, pair, opinion))
                 if delay:
@@ -300,7 +305,7 @@ def main() -> None:
         f"data/predictions/{args.system}.jsonl")
 
     backend = None
-    if args.system != "b0":
+    if args.system not in ("b0", "b0span"):
         backend = (AnthropicBackend(args.model) if args.backend == "anthropic"
                    else HFBackend(args.model, load_in_4bit=not args.no_4bit))
 

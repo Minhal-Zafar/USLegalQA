@@ -143,3 +143,14 @@ def test_item_key_identifies_a_test_item():
     c = {"cluster_id": 2, "question": "q", "prediction": "x"}
     assert item_key(a) == item_key(b)
     assert item_key(a) != item_key(c)
+
+
+def test_opinion_level_bootstrap_widens_interval_for_correlated_questions():
+    rng = np.random.default_rng(1)
+    groups = np.repeat(np.arange(100), 14)
+    values = np.repeat(rng.normal(0, 1, 100), 14) + rng.normal(0, 0.1, 1400)
+    item = bootstrap_ci(values)
+    opinion = bootstrap_ci(values, groups)
+    assert item["mean"] == opinion["mean"]
+    width = lambda ci: ci["ci95"][1] - ci["ci95"][0]
+    assert width(opinion) > 2 * width(item)

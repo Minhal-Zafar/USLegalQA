@@ -20,6 +20,8 @@ from pathlib import Path
 
 import numpy as np
 
+from .evaluate import bootstrap_ci, paired_bootstrap
+
 # The model IndicLegalQA reports using.
 SBERT_MODEL = "sentence-transformers/paraphrase-MiniLM-L6-v2"
 
@@ -35,28 +37,6 @@ def load(path: Path) -> list[dict]:
     if not records:
         sys.exit(f"{path} contains no usable records")
     return records
-
-
-def bootstrap_ci(values: np.ndarray, n_boot: int = 2000, seed: int = 0) -> dict:
-    values = np.asarray(values, dtype=float)
-    n = len(values)
-    if n == 0:
-        return {"mean": float("nan"), "ci95": [float("nan")] * 2}
-    rng = np.random.default_rng(seed)
-    means = values[rng.integers(0, n, size=(n_boot, n))].mean(axis=1)
-    return {"mean": round(float(values.mean()), 4),
-            "ci95": [round(float(np.percentile(means, 2.5)), 4),
-                     round(float(np.percentile(means, 97.5)), 4)]}
-
-
-def paired_bootstrap(a: np.ndarray, b: np.ndarray, n_boot: int = 2000,
-                     seed: int = 0) -> dict:
-    d = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
-    rng = np.random.default_rng(seed)
-    means = d[rng.integers(0, len(d), size=(n_boot, len(d)))].mean(axis=1)
-    p_better = float((means > 0).mean())
-    return {"mean_difference": round(float(d.mean()), 4),
-            "p_value": round(2 * min(p_better, 1 - p_better), 4)}
 
 
 def sbert_similarity(model, refs: list[str], hyps: list[str],
@@ -121,6 +101,7 @@ def main() -> None:
         name = records[0].get("system") or path.stem
         refs = [r["answer"] for r in records]
         hyps = [r.get("prediction") or "" for r in records]
+        groups = np.array([r.get("cluster_id") for r in records])
         print(f"[scoring] {name}: {len(records)} items")
 
         sims = sbert_similarity(model, refs, hyps, args.batch_size)
@@ -136,16 +117,16 @@ def main() -> None:
         floor = sbert_similarity(model, shuffled, hyps, args.batch_size)
 
         entry = {"n": len(records),
-                 "sbert": bootstrap_ci(sims, seed=args.seed),
-                 "sbert_floor": bootstrap_ci(floor, seed=args.seed)}
+                 "sbert": bootstrap_ci(sims, groups, seed=args.seed),
+                 "sbert_floor": bootstrap_ci(floor, groups, seed=args.seed)}
         entry["sbert_above_floor"] = round(
             entry["sbert"]["mean"] - entry["sbert_floor"]["mean"], 4)
 
         if not args.no_meteor:
             met = meteor_scores(refs, hyps)
-            entry["meteor"] = bootstrap_ci(met, seed=args.seed)
+            entry["meteor"] = bootstrap_ci(met, groups, seed=args.seed)
             entry["meteor_floor"] = bootstrap_ci(
-                meteor_scores(shuffled, hyps), seed=args.seed)
+                meteor_scores(shuffled, hyps), groups, seed=args.seed)
 
         results[name] = entry
         per_item[name] = sims
@@ -167,7 +148,7 @@ def main() -> None:
                 print(f"  {other}: skipped, test items not aligned")
                 continue
             r = paired_bootstrap(per_item[other], per_item[ref_name],
-                                 seed=args.seed)
+                                 [k[0] for k in keys[ref_name]], seed=args.seed)
             sig = "significant" if r["p_value"] < 0.05 else "not significant"
             print(f"  {other:<22}{r['mean_difference']:+.4f}  "
                   f"p={r['p_value']:.3f}  ({sig})")

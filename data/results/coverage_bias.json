@@ -1,0 +1,190 @@
+{
+  "eligible": 1417,
+  "included": 1075,
+  "missing": 342,
+  "missing_without_us_cite": 123,
+  "by_year": {
+    "groups": {
+      "2005": {
+        "included": 62,
+        "missing": 19,
+        "missing_pct": 23.5
+      },
+      "2006": {
+        "included": 62,
+        "missing": 18,
+        "missing_pct": 22.5
+      },
+      "2007": {
+        "included": 64,
+        "missing": 13,
+        "missing_pct": 16.9
+      },
+      "2008": {
+        "included": 61,
+        "missing": 11,
+        "missing_pct": 15.3
+      },
+      "2009": {
+        "included": 76,
+        "missing": 10,
+        "missing_pct": 11.6
+      },
+      "2010": {
+        "included": 69,
+        "missing": 18,
+        "missing_pct": 20.7
+      },
+      "2011": {
+        "included": 76,
+        "missing": 11,
+        "missing_pct": 12.6
+      },
+      "2012": {
+        "included": 64,
+        "missing": 12,
+        "missing_pct": 15.8
+      },
+      "2013": {
+        "included": 74,
+        "missing": 10,
+        "missing_pct": 11.9
+      },
+      "2014": {
+        "included": 57,
+        "missing": 16,
+        "missing_pct": 21.9
+      },
+      "2015": {
+        "included": 42,
+        "missing": 30,
+        "missing_pct": 41.7
+      },
+      "2016": {
+        "included": 49,
+        "missing": 32,
+        "missing_pct": 39.5
+      },
+      "2017": {
+        "included": 40,
+        "missing": 27,
+        "missing_pct": 40.3
+      },
+      "2018": {
+        "included": 53,
+        "missing": 22,
+        "missing_pct": 29.3
+      },
+      "2019": {
+        "included": 55,
+        "missing": 18,
+        "missing_pct": 24.7
+      },
+      "2020": {
+        "included": 47,
+        "missing": 19,
+        "missing_pct": 28.8
+      },
+      "2021": {
+        "included": 43,
+        "missing": 18,
+        "missing_pct": 29.5
+      },
+      "2022": {
+        "included": 40,
+        "missing": 20,
+        "missing_pct": 33.3
+      },
+      "2023": {
+        "included": 41,
+        "missing": 18,
+        "missing_pct": 30.5
+      }
+    },
+    "chi2": 68.61,
+    "dof": 18,
+    "p_value": 7.76e-08
+  },
+  "by_issue_area": {
+    "groups": {
+      "attorneys": {
+        "included": 18,
+        "missing": 3,
+        "missing_pct": 14.3
+      },
+      "civil_rights": {
+        "included": 182,
+        "missing": 56,
+        "missing_pct": 23.5
+      },
+      "criminal_procedure": {
+        "included": 306,
+        "missing": 69,
+        "missing_pct": 18.4
+      },
+      "due_process": {
+        "included": 31,
+        "missing": 14,
+        "missing_pct": 31.1
+      },
+      "economic_activity": {
+        "included": 212,
+        "missing": 88,
+        "missing_pct": 29.3
+      },
+      "federal_taxation": {
+        "included": 14,
+        "missing": 6,
+        "missing_pct": 30.0
+      },
+      "federalism": {
+        "included": 52,
+        "missing": 10,
+        "missing_pct": 16.1
+      },
+      "first_amendment": {
+        "included": 65,
+        "missing": 12,
+        "missing_pct": 15.6
+      },
+      "interstate_relations": {
+        "included": 6,
+        "missing": 9,
+        "missing_pct": 60.0
+      },
+      "judicial_power": {
+        "included": 125,
+        "missing": 57,
+        "missing_pct": 31.3
+      },
+      "miscellaneous": {
+        "included": 11,
+        "missing": 2,
+        "missing_pct": 15.4
+      },
+      "privacy": {
+        "included": 23,
+        "missing": 1,
+        "missing_pct": 4.2
+      },
+      "private_action": {
+        "included": 5,
+        "missing": 1,
+        "missing_pct": 16.7
+      },
+      "uncoded": {
+        "included": 0,
+        "missing": 6,
+        "missing_pct": 100.0
+      },
+      "unions": {
+        "included": 25,
+        "missing": 8,
+        "missing_pct": 24.2
+      }
+    },
+    "chi2": 59.62,
+    "dof": 14,
+    "p_value": 1.37e-07
+  }
+}

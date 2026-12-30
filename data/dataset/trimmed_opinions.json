@@ -3464,9 +3464,11 @@
   },
   "4896549": {
     "case_name": "Americans for Prosperity Foundation v. Bonta",
-    "cut_at": 46885,
-    "words_removed": 67,
-    "words_kept": 7414
+    "cut_at": 37451,
+    "words_removed": 1485,
+    "words_kept": 5929,
+    "pass": "trim_missed_writings (supervisor review)",
+    "pairs_removed": 5
   },
   "4897072": {
     "case_name": "Dunn v. Reeves",
@@ -3800,5 +3802,37 @@
     "cut_at": 52203,
     "words_removed": 50,
     "words_kept": 8693
+  },
+  "145782": {
+    "case_name": "Plains Commerce Bank v. Long Family Land & Cattle Co.",
+    "cut_at": 46502,
+    "words_removed": 3682,
+    "words_kept": 7711,
+    "pass": "trim_missed_writings (supervisor review)",
+    "pairs_removed": 7
+  },
+  "145922": {
+    "case_name": "Herring v. United States",
+    "cut_at": 21736,
+    "words_removed": 2704,
+    "words_kept": 3505,
+    "pass": "trim_missed_writings (supervisor review)",
+    "pairs_removed": 8
+  },
+  "809122": {
+    "case_name": "National Federation of Independent Business v. Sebelius",
+    "cut_at": 119747,
+    "words_removed": 20099,
+    "words_kept": 19661,
+    "pass": "trim_missed_writings (supervisor review)",
+    "pairs_removed": 48
+  },
+  "3214884": {
+    "case_name": "RJR Nabisco, Inc. v. European Community",
+    "cut_at": 56978,
+    "words_removed": 3240,
+    "words_kept": 9017,
+    "pass": "trim_missed_writings (supervisor review)",
+    "pairs_removed": 11
   }
 }
