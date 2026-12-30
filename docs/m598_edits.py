@@ -352,3 +352,19 @@ _AS_INSERT = {242: 241, 306: 305, 334: 333, 411: 410}
 _MOVE = {335: 334, 336: 335, 413: 412, 415: 414, 416: 415, 417: 416, 418: 417, 420: 419}
 INSERT_AFTER = [(after, REPLACE.pop(k), after) for k, after in _AS_INSERT.items()] + INSERT_AFTER
 REPLACE = {_MOVE.get(k, k): v for k, v in REPLACE.items()}
+
+# ---------------------------------------------------------------------------
+# Figures redrawn from the corrected release (14,922 pairs) and with the
+# B0-span baseline added to Figures 4.5-4.7. Image swaps cannot be tracked in
+# Word, so each affected caption carries a tracked change.
+# ---------------------------------------------------------------------------
+_FIG = Path(__file__).resolve().parents[1] / "figures"
+IMAGES = {f"word/media/{m}": str(_FIG / f"{f}.png") for m, f in {
+    "image3.undefined": "architecture", "image4.undefined": "coverage",
+    "image9.undefined": "composition", "image12.undefined": "quality",
+    "image14.undefined": "systems", "image15.undefined": "precrecall",
+    "image16.undefined": "metrics"}.items()}
+REPLACE[457] = REPLACE[457] + " B0-span (light blue) returns the gold supporting span."
+REPLACE[486] = REPLACE[486] + " B0-span returns the gold supporting span."
+REPLACE[520] = REPLACE[520] + " B0-span, the gold supporting span, is shown for reference."
+REPLACE[521] = REPLACE[521] + " Returning the gold span alone (B0-span) lies above B2 on ROUGE-1 and METEOR but below it on Sentence-BERT and BERTScore, and below F1 on all four."

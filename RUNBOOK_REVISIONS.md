@@ -50,6 +50,7 @@ Send the email draft and keep the reply. Until it arrives, do not publish furthe
 | R3 leakage | f1test | `TRAIN_FILE="train_leaky_with_passages.jsonl"`, `TEST_FILES={"_probe": "test_probe_with_passages.jsonl"}`, `RUN_TAG="_leaky"`, `ALLOW_OPINION_OVERLAP=True`, `SEED=42` | `f1_seed42_leaky_probe.jsonl` |
 | R4 B2 on retrieved passages | b1b2testing | `SYSTEMS=["b2"]`, `TEST_FILE="test_with_retrieved.jsonl"`, `RUN_TAG="_retrieved"` | `b2_retrieved.jsonl` |
 | R5 identical prompts | b1b2testing | `SYSTEMS=["b1","b2"]`, `PROMPT_STYLE="f1"`, `RUN_TAG="_f1prompt"` | `b1_f1prompt.jsonl`, `b2_f1prompt.jsonl` |
+| R7 fine-tune 8B | f1test | `MODEL_ID="meta-llama/Llama-3.1-8B-Instruct"`, `RUN_TAG="_llama8b"`, `TRAIN_BATCH=1`, `GRAD_ACCUM=16`, `EVAL_BATCH=2`, `SEED=42`. Try `TRAIN_LIMIT=200` first; a full run may approach Kaggle's 12-hour session limit, so start it early in a session. | `f1_seed42_llama8b.jsonl`, `f1_seed42_llama8b_retrieved.jsonl` |
 | R6 larger/legal (B6) | b1b2testing | `SYSTEMS=["b1","b2"]`; `MODEL_ID` = `meta-llama/Llama-3.1-8B-Instruct` / `Qwen/Qwen2.5-14B-Instruct` / `Equall/Saul-7B-Instruct-v1`; `RUN_TAG` = `_llama8b` / `_qwen14b` / `_saul7b` | `b1_llama8b.jsonl`, … |
 
 **Scoring.** Each command writes its own results file, so nothing overwrites `evaluation.json` by accident.

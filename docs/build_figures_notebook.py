@@ -55,7 +55,7 @@ OUT = ROOT / "figures"; OUT.mkdir(exist_ok=True)
 # Categorical slots, fixed order (validated: CVD and normal-vision separation pass;
 # slots 3-4 sit below 3:1 contrast, so every chart that uses them is directly labelled).
 S1, S2, S3, S4 = "#2a78d6", "#eb6834", "#1baf7a", "#eda100"
-SYSTEM_COLOUR = {"B0": S1, "B1": S2, "B2": S3, "F1": S4}
+SYSTEM_COLOUR = {"B0": S1, "B1": S2, "B2": S3, "F1": S4, "B0s": "#86b6ef"}  # B0-span: light tint of B0, a reference
 FLOOR = "#9a9993"                       # reference, not a series
 INK, INK2, MUTED = "#0b0b0b", "#52514e", "#8a8984"
 GRID, SURFACE = "#e6e5e0", "#ffffff"
@@ -444,18 +444,21 @@ references.
 ''')
 
 code(r'''
-SYS = ["B0", "B1", "B2", "F1"]
-SYS_LABEL = {"B0": "B0\nextractive", "B1": "B1\nclosed book", "B2": "B2\nopen book", "F1": "F1\nfine tuned"}
+SYS = ["B0", "B0s", "B1", "B2", "F1"]
+SYS_LABEL = {"B0": "B0\nextractive", "B0s": "B0-span\ngold span", "B1": "B1\nclosed book",
+             "B2": "B2\nopen book", "F1": "F1\nfine tuned"}
+SYS_KEY = {"B0": "b0", "B0s": "b0span", "B1": "b1", "B2": "b2"}
+NS = len(SYS)
 SEEDS = ["f1_seed42", "f1_seed1", "f1_seed2"]
 
 def metric(sys_, m, part="overall"):
     """Mean (and seed SD for F1) of an evaluation.json metric."""
-    keys_ = SEEDS if sys_ == "F1" else [sys_.lower()]
+    keys_ = SEEDS if sys_ == "F1" else [SYS_KEY[sys_]]
     v = [ev[k][part][m]["mean"] for k in keys_]
     return float(np.mean(v)), (float(np.std(v, ddof=1)) if len(v) > 1 else 0.0)
 
 def sbm(sys_, m):
-    keys_ = SEEDS if sys_ == "F1" else [sys_.lower()]
+    keys_ = SEEDS if sys_ == "F1" else [SYS_KEY[sys_]]
     v = [sb[k][m]["mean"] if isinstance(sb[k][m], dict) else sb[k][m] for k in keys_]
     return float(np.mean(v)), (float(np.std(v, ddof=1)) if len(v) > 1 else 0.0)
 
@@ -463,13 +466,13 @@ if not RESULTS_CURRENT:
     print("  skipped: re-run this section once the re-scoring on the current test split has finished")
 else:
     # --- Figure 4.5: systems against their own floors ---
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.6, 3.4))
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(8.6, 3.4))
     panels = [(a1, "rouge1_f", "ROUGE-1 F"), (a2, "bertscore_rescaled", "BERTScore, baseline rescaled")]
     lims = {}
     for ax, m, title in panels:
         v = [metric(s, m)[0] for s in SYS]; f = [metric(s, m, "floor")[0] for s in SYS]
         lo = min(0, min(v + f)) - 0.06; hi = max(v + f) * 1.2
-        ax.set_xlim(-0.6, 3.6); ax.set_ylim(lo, hi); ax.set_xticks(range(4))
+        ax.set_xlim(-0.6, NS - 0.4); ax.set_ylim(lo, hi); ax.set_xticks(range(NS))
         ax.set_xticklabels([SYS_LABEL[s] for s in SYS]); ax.set_title(title, loc="left", fontsize=8.6, color=INK2)
         ax.axhline(0, color="#c9c8c2", lw=0.9, zorder=2)
         lims[m] = (v, f)
@@ -489,15 +492,15 @@ else:
     save(fig, "systems")
 
     # --- Figure 4.6: precision and recall separated ---
-    fig, ax = plt.subplots(figsize=(6.6, 3.3))
+    fig, ax = plt.subplots(figsize=(7.4, 3.3))
     prec = [metric(s, "rouge1_p")[0] for s in SYS]; rec = [metric(s, "rouge1_r")[0] for s in SYS]
-    ratio = [np.mean([ev[k]["diagnostics"]["length_ratio"] for k in (SEEDS if s == "F1" else [s.lower()])]) for s in SYS]
-    ax.set_xlim(-0.6, 3.6); ax.set_ylim(0, max(prec + rec) * 1.3); ax.set_xticks(range(4))
+    ratio = [np.mean([ev[k]["diagnostics"]["length_ratio"] for k in (SEEDS if s == "F1" else [SYS_KEY[s]])]) for s in SYS]
+    ax.set_xlim(-0.6, NS - 0.4); ax.set_ylim(0, max(prec + rec) * 1.3); ax.set_xticks(range(NS))
     ax.set_xticklabels([SYS_LABEL[s] for s in SYS])
     frame(fig, "Part of the fine-tuning gain is answer length, not content",
           "ROUGE-1 precision and recall reported separately; label: generated length / reference length")
     w = 0.34
-    for i in range(4):
+    for i in range(NS):
         rbar(ax, i - w / 2 - 0.01, prec[i], w, S1); rbar(ax, i + w / 2 + 0.01, rec[i], w, S2)
         ax.text(i, max(prec[i], rec[i]) + 0.025, f"length {ratio[i]:.2f}×", ha="center", fontsize=7.8, color=INK2)
     key(ax, [("ROUGE-1 precision", S1, "sq"), ("ROUGE-1 recall", S2, "sq")], loc="upper left")
@@ -510,10 +513,10 @@ else:
         "Sentence-BERT": [sbm(s, "sbert")[0] - sbm(s, "sbert_floor")[0] for s in SYS],
         "BERTScore rescaled": [metric(s, "bertscore_rescaled")[0] - metric(s, "bertscore_rescaled", "floor")[0] for s in SYS],
     }
-    fig, ax = plt.subplots(figsize=(7.2, 3.5))
+    fig, ax = plt.subplots(figsize=(8.0, 3.5))
     allv = [x for v in four.values() for x in v]
-    ax.set_xlim(-0.6, 3.6); ax.set_ylim(min(0, min(allv)) - 0.03, max(allv) * 1.22)
-    ax.set_xticks(range(4)); ax.set_xticklabels([SYS_LABEL[s] for s in SYS])
+    ax.set_xlim(-0.6, NS - 0.4); ax.set_ylim(min(0, min(allv)) - 0.03, max(allv) * 1.22)
+    ax.set_xticks(range(NS)); ax.set_xticklabels([SYS_LABEL[s] for s in SYS])
     ax.axhline(0, color="#c9c8c2", lw=0.9, zorder=2)
     frame(fig, "Every measure agrees on the large differences",
           "Score above each measure's own floor; the B0 against B1 ordering depends on the measure")

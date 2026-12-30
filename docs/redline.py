@@ -193,6 +193,30 @@ class Redliner:
         tr.addnext(new)
 
 
+def resize_images(root, src: str, images: dict[str, bytes]) -> None:
+    """Keep each replaced image's width in the document; set height to its new aspect ratio.
+
+    Image swaps cannot be tracked in Word; the edit list marks them by a tracked caption change.
+    """
+    import io
+    from PIL import Image
+    R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    A = "http://schemas.openxmlformats.org/drawingml/2006/main"
+    WP = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+    with zipfile.ZipFile(src) as z:
+        rels = etree.fromstring(z.read("word/_rels/document.xml.rels"))
+    target = {r.get("Id"): "word/" + r.get("Target") for r in rels}
+    for blip in root.iter(f"{{{A}}}blip"):
+        name = target.get(blip.get(f"{{{R}}}embed"))
+        if name not in images:
+            continue
+        w, h = Image.open(io.BytesIO(images[name])).size
+        drawing = next(blip.iterancestors(q("drawing")))
+        for ext in list(drawing.iter(f"{{{WP}}}extent")) + list(drawing.iter(f"{{{A}}}ext")):
+            if ext.get("cx"):
+                ext.set("cy", str(round(int(ext.get("cx")) * h / w)))
+
+
 def load_edits(path: Path):
     spec = importlib.util.spec_from_file_location("edits", path)
     mod = importlib.util.module_from_spec(spec)
@@ -233,13 +257,18 @@ def main() -> None:
     for idx, text, style_idx in getattr(ed, "INSERT_AFTER", []):
         last_inserted[idx] = rl.insert_after(idx, text, style_idx, last_inserted.get(idx))
 
+    images = {k: Path(v).read_bytes() for k, v in getattr(ed, "IMAGES", {}).items()}
+    if images:
+        resize_images(root, args.src, images)
+
     out_xml = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
     tmp = Path(tempfile.mkdtemp()) / "out.docx"
     with zipfile.ZipFile(args.src) as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
         for item in zin.infolist():
             if item.filename.endswith("/"):
                 continue
-            data = out_xml if item.filename == "word/document.xml" else zin.read(item.filename)
+            data = out_xml if item.filename == "word/document.xml" else \
+                images.get(item.filename) or zin.read(item.filename)
             zout.writestr(item, data)
     shutil.move(str(tmp), args.dst)
     print(f"{len(getattr(ed, 'REPLACE', {}))} rewrites, {len(getattr(ed, 'SUB', []))} "
